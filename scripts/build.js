@@ -11,7 +11,8 @@ const CDN = 'https://res.cloudinary.com/' + CLOUD + '/';
 const cdn = u => { if (!u) return ''; u = String(u); return u.startsWith('CDN:') ? CDN + u.slice(4) : u; };
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const D = f => JSON.parse(fs.readFileSync(path.join(ROOT, 'data', f), 'utf8'));
-const out = (f, html) => { fs.writeFileSync(path.join(ROOT, f), html); console.log('built', f); };
+const MEDIA = require('./media-map');   // client-cloud pictures served from this repo (see media-map.js)
+const out = (f, html) => { fs.writeFileSync(path.join(ROOT, f), MEDIA.localize(html)); console.log('built', f); };
 
 const pages = D('pages.json'), team = D('team.json'), privacy = D('privacy.json'), theme = D('theme.json');
 const G = pages.global, H = pages.home;
@@ -28,7 +29,7 @@ function buildTheme() {
   let root = '';
   for (const k in theme) root += `  --${k}:${theme[k]};\n`;
   root += `  --hero-bg:url(${cdn(H.hero.bg)});\n`;
-  fs.writeFileSync(path.join(ROOT, 'assets/css/theme.css'), '/* GENERATED from data/theme.json — edit via /admin -> Theme */\n:root{\n' + root + '}\n');
+  fs.writeFileSync(path.join(ROOT, 'assets/css/theme.css'), MEDIA.localize('/* GENERATED from data/theme.json — edit via /admin -> Theme */\n:root{\n' + root + '}\n'));
   console.log('built assets/css/theme.css');
 }
 
@@ -485,3 +486,4 @@ out('index.html', buildHome());
 out('our-team.html', buildTeam());
 out('privacy-policy.html', buildPrivacy());
 console.log('build complete');
+MEDIA.report();
